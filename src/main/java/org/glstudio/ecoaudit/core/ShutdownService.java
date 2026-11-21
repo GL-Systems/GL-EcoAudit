@@ -1,7 +1,7 @@
 package org.glstudio.ecoaudit.core;
 
 import org.glstudio.ecoaudit.GEcoAudit;
-import org.glstudio.nexus.utils.Diagnostics;
+import org.glstudio.nexus.lifecycle.Steps;
 import org.glstudio.nexus.utils.LoggerUtils;
 
 import java.time.Duration;
@@ -11,6 +11,8 @@ import java.time.Duration;
  * not skip the rest, and it is safe after a partial startup.
  */
 public class ShutdownService {
+
+    private static final Steps STEPS = Steps.of("ShutdownService");
 
     private final GEcoAudit plugin;
 
@@ -27,32 +29,24 @@ public class ShutdownService {
      * Runs every shutdown step. Pending writes are drained before the database closes.
      */
     public void stop() {
-        step("closeMenus", () -> {
+        STEPS.always("closeMenus", () -> {
             if (plugin.getMenuManager() != null) plugin.getMenuManager().closeAll();
             if (plugin.getChatInput() != null) plugin.getChatInput().shutdown();
         });
-        step("unregisterCommands", () -> {
+        STEPS.always("unregisterCommands", () -> {
             if (plugin.getCommandManager() != null) plugin.getCommandManager().unregisterAll();
         });
-        step("clearCache", () -> {
+        STEPS.always("clearCache", () -> {
             if (plugin.getTransactionManager() != null) plugin.getTransactionManager().clearAll();
         });
-        step("drainExecutors", () -> {
+        STEPS.always("drainExecutors", () -> {
             if (plugin.getExecutors() != null) plugin.getExecutors().shutdown(Duration.ofSeconds(10));
         });
-        step("closeDatabase", () -> {
+        STEPS.always("closeDatabase", () -> {
             if (plugin.getDatabaseProvider() != null) {
                 plugin.getDatabaseProvider().shutdown();
                 LoggerUtils.logInfo("Database disconnected.");
             }
         });
-    }
-
-    private void step(String name, Runnable action) {
-        try {
-            action.run();
-        } catch (RuntimeException e) {
-            Diagnostics.logFailure("ShutdownService#" + name, e);
-        }
     }
 }
