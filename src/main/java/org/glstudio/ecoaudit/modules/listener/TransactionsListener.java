@@ -11,6 +11,7 @@ import org.glstudio.ecoaudit.GEcoAudit;
 import org.glstudio.ecoaudit.modules.service.AuditService;
 import org.glstudio.nexus.hooks.economy.VaultEconomy;
 import org.glstudio.nexus.utils.LoggerUtils;
+import org.glstudio.nexus.utils.Players;
 
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -89,8 +90,9 @@ public class TransactionsListener implements Listener {
             return;
         }
 
-        OfflinePlayer offlineTarget = Bukkit.getOfflinePlayer(targetName);
-        if (offlineTarget.hasPlayedBefore() || offlineTarget.getName() != null) {
+        // Only players this server knows; looking a name up at Mojang would block the main thread.
+        OfflinePlayer offlineTarget = Bukkit.getOfflinePlayerIfCached(targetName);
+        if (offlineTarget != null) {
             UUID targetUUID = offlineTarget.getUniqueId();
             String targetNameActual = offlineTarget.getName() != null ? offlineTarget.getName() : targetName;
             UUID offlineTargetUUID = targetUUID;
@@ -111,15 +113,7 @@ public class TransactionsListener implements Listener {
     }
 
     private Player findPlayer(String name) {
-        Player exact = Bukkit.getPlayerExact(name);
-        if (exact != null) return exact;
-
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (online.getName().equalsIgnoreCase(name)) {
-                return online;
-            }
-        }
-        return null;
+        return Players.online(name).orElse(null);
     }
 
     private double parseShorthandAmount(String input) {

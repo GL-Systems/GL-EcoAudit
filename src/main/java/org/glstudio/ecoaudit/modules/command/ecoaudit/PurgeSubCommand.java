@@ -28,11 +28,11 @@ final class PurgeSubCommand extends SubCommand<Void> {
             try {
                 days = Integer.parseInt(args[0]);
                 if (days < 1) {
-                    messages.send(sender, "COMMANDS.ECOAUDIT.PURGE_INVALID_DAYS");
+                    messages.send(sender, "commands.ecoaudit.purge-invalid-days");
                     return;
                 }
             } catch (NumberFormatException e) {
-                messages.send(sender, "COMMANDS.ECOAUDIT.PURGE_INVALID_NUMBER", "{value}", args[0]);
+                messages.send(sender, "commands.ecoaudit.purge-invalid-number", "{value}", args[0]);
                 return;
             }
         }
@@ -41,7 +41,7 @@ final class PurgeSubCommand extends SubCommand<Void> {
         int purgedDays = days;
         Futures.log(CompletableFuture
                 .runAsync(() -> plugin.getTransactionService().purgeOldRecords(cutoff), plugin.getExecutors().ordered("storage"))
-                .thenRunAsync(() -> messages.send(sender, "COMMANDS.ECOAUDIT.PURGE_SUCCESS", "{days}", purgedDays),
+                .thenRunAsync(() -> messages.send(sender, "commands.ecoaudit.purge-success", "{days}", purgedDays),
                         plugin.getTasks().mainThread()), "PurgeSubCommand#execute");
     }
 }

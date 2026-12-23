@@ -1,107 +1,82 @@
 package org.glstudio.ecoaudit.modules.database.impl;
 
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.Setter;
+import org.glstudio.ecoaudit.modules.database.DatabaseManager;
 import org.glstudio.ecoaudit.modules.database.DatabaseProvider;
 import org.glstudio.nexus.storage.DataSources;
-import org.glstudio.nexus.storage.PoolOptions;
+import org.glstudio.nexus.storage.DatabaseType;
+import org.glstudio.nexus.utils.Diagnostics;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /**
- * Base of the SQL backends: a HikariCP pool over the backend's JDBC URL.
+ * An open SQL database, as the repository sees it: connections, single updates and the column type
+ * of amounts on each backend. The pool itself is opened by {@link DatabaseManager}.
  */
-public abstract class SQLDatabaseProvider implements DatabaseProvider {
+public class SQLDatabaseProvider implements DatabaseProvider {
 
-    /** The pool, set by {@link #initialize()}. */
-    protected HikariDataSource dataSource;
-    /** How long to wait for a connection, in milliseconds. */
-    @Setter
-    protected int connectionTimeoutMs = 30000;
+    private final HikariDataSource dataSource;
+    private final DatabaseType type;
 
     /**
-     * Returns the JDBC URL.
+     * Wraps an open pool.
      *
-     * @return the URL
+     * @param dataSource the pool
+     * @param type       its backend
      */
+    public SQLDatabaseProvider(HikariDataSource dataSource, DatabaseType type) {
+        this.dataSource = dataSource;
+        this.type = type;
+    }
+
     /**
-     * Returns the column type of a floating-point amount.
+     * Returns the column type of an amount.
      *
-     * @return {@code DOUBLE} unless the backend spells it differently
+     * @return {@code DOUBLE PRECISION} on PostgreSQL, {@code DOUBLE} elsewhere
      */
     public String doubleType() {
-        return "DOUBLE";
-    }
-
-    protected abstract String getJdbcUrl();
-
-    /**
-     * Returns the user to connect as.
-     *
-     * @return the user, {@code null} for none
-     */
-    protected String username() {
-        return null;
-    }
-
-    /**
-     * Returns the password to connect with.
-     *
-     * @return the password, {@code null} for none
-     */
-    protected String password() {
-        return null;
-    }
-
-    /**
-     * Adjusts the pool settings for the backend.
-     *
-     * @param options the shared defaults
-     * @return the options to use
-     */
-    protected PoolOptions configure(PoolOptions options) {
-        return options;
-    }
-
-    @Override
-    public void initialize() throws Exception {
-        PoolOptions options = PoolOptions.named("GL-EcoAudit")
-                .maximumPoolSize(25)
-                .minimumIdle(5)
-                .timeouts(connectionTimeoutMs, 600000, 1800000, 300000)
-                .leakDetection(60000);
-        this.dataSource = DataSources.create(getJdbcUrl(), username(), password(), configure(options));
+        return type == DatabaseType.POSTGRESQL ? "DOUBLE PRECISION" : "DOUBLE";
     }
 
     @Override
     public void shutdown() {
-        if (dataSource != null && !dataSource.isClosed()) {
+        if (dataSource.isClosed()) {
+            return;
+        }
+        if (type != DatabaseType.H2) {
+            dataSource.close();
+            return;
+        }
+        try {
+            DataSources.closeH2(dataSource);
+        } catch (SQLException e) {
+            Diagnostics.logFailure("SQLDatabaseProvider#shutdown", e);
             dataSource.close();
         }
     }
 
     @Override
     public boolean isInitialized() {
-        return dataSource != null && !dataSource.isClosed();
+        return !dataSource.isClosed();
     }
 
     /**
-     * Borrows a connection; the caller closes it.
+     * Returns a connection of the pool.
      *
-     * @return the connection
-     * @throws SQLException if none is available
+     * @return the connection; the caller closes it
+     * @throws SQLException if the pool cannot give one
      */
     public Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
 
     /**
-     * Runs an update with positional parameters.
+     * Runs one update with its parameters.
      *
      * @param sql    the statement
-     * @param params the parameters, bound with {@code setObject}
+     * @param params its parameters, in order
      * @throws SQLException if it fails
      */
     public void executeUpdate(String sql, Object... params) throws SQLException {

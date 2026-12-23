@@ -1,16 +1,9 @@
 package org.glstudio.ecoaudit.modules.database;
 
 /**
- * A connection to one of the supported backends.
+ * An open database: SQL or MongoDB, opened by {@link DatabaseManager}.
  */
 public interface DatabaseProvider {
-
-    /**
-     * Connects. Blocking.
-     *
-     * @throws Exception if the backend cannot be reached
-     */
-    void initialize() throws Exception;
 
     /**
      * Closes the connection.
@@ -20,7 +13,7 @@ public interface DatabaseProvider {
     /**
      * Returns whether the connection is open.
      *
-     * @return {@code true} after a successful {@link #initialize()}
+     * @return {@code true} until {@link #shutdown()}
      */
     boolean isInitialized();
 }

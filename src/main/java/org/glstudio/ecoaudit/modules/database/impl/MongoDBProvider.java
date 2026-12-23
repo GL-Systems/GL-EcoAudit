@@ -4,10 +4,10 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import lombok.Getter;
 import org.bson.Document;
+import org.glstudio.ecoaudit.modules.database.DatabaseManager;
 import org.glstudio.ecoaudit.modules.database.DatabaseProvider;
 import org.glstudio.nexus.storage.MongoConnector;
 
-import java.time.Duration;
 
 /**
  * MongoDB backend.
@@ -15,27 +15,15 @@ import java.time.Duration;
 @Getter
 public class MongoDBProvider implements DatabaseProvider {
 
-    // The driver's own default; the connection used to wait this long before failing.
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(30);
-
-    private MongoConnector.Handle handle;
-    private final String connectionString;
-    private final String databaseName;
+    private final MongoConnector.Handle handle;
 
     /**
-     * Creates the provider.
+     * Wraps a connection opened by {@link DatabaseManager}.
      *
-     * @param connectionString the connection URI
-     * @param databaseName     the database to use
+     * @param handle the connection
      */
-    public MongoDBProvider(String connectionString, String databaseName) {
-        this.connectionString = connectionString;
-        this.databaseName = databaseName;
-    }
-
-    @Override
-    public void initialize() {
-        this.handle = MongoConnector.connect(connectionString, databaseName, CONNECT_TIMEOUT);
+    public MongoDBProvider(MongoConnector.Handle handle) {
+        this.handle = handle;
     }
 
     @Override

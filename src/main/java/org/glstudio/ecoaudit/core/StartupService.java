@@ -2,16 +2,12 @@ package org.glstudio.ecoaudit.core;
 
 import org.bukkit.plugin.PluginManager;
 import org.glstudio.ecoaudit.GEcoAudit;
+import org.glstudio.ecoaudit.common.config.ConfigMigrations;
 import org.glstudio.ecoaudit.core.util.Permissions;
 import org.glstudio.ecoaudit.modules.command.TransactionsCommand;
 import org.glstudio.ecoaudit.modules.command.ecoaudit.EcoAuditCommand;
+import org.glstudio.ecoaudit.modules.database.DatabaseManager;
 import org.glstudio.ecoaudit.modules.database.DatabaseProvider;
-import org.glstudio.ecoaudit.modules.database.impl.H2Provider;
-import org.glstudio.ecoaudit.modules.database.impl.MongoDBProvider;
-import org.glstudio.ecoaudit.modules.database.impl.MySQLProvider;
-import org.glstudio.ecoaudit.modules.database.impl.PostgreSQLProvider;
-import org.glstudio.ecoaudit.modules.database.impl.SQLDatabaseProvider;
-import org.glstudio.ecoaudit.modules.database.impl.SQLiteProvider;
 import org.glstudio.ecoaudit.modules.database.repository.TransactionRepository;
 import org.glstudio.ecoaudit.modules.listener.TransactionsListener;
 import org.glstudio.ecoaudit.modules.manager.TransactionManager;
@@ -22,20 +18,21 @@ import org.glstudio.nexus.concurrent.NexusExecutors;
 import org.glstudio.nexus.hooks.economy.VaultEconomy;
 import org.glstudio.nexus.modules.command.CommandManager;
 import org.glstudio.nexus.modules.lang.LanguageFile;
-import org.glstudio.nexus.storage.MongoConnector;
-import org.glstudio.nexus.utils.ConfigFile;
+import org.glstudio.nexus.utils.ConfigFiles;
 import org.glstudio.nexus.utils.Diagnostics;
 import org.glstudio.nexus.utils.LoggerUtils;
 import org.glstudio.nexus.utils.Tasks;
 import org.glstudio.nexus.utils.TextFormat;
 
-import java.io.File;
 import java.util.function.BooleanSupplier;
 
 /**
  * Starts the plugin's services in dependency order.
  */
 public class StartupService {
+
+    /** Expected {@code config-version} of every file. */
+    private static final int CONFIG_VERSION = 2;
 
     private final GEcoAudit plugin;
 
@@ -80,6 +77,8 @@ public class StartupService {
     private boolean loadConfigs() {
         ConfigManager configs = new ConfigManager(plugin);
         plugin.setConfigManager(configs);
+        ConfigMigrations.apply(configs);
+        ConfigFiles.checkVersions(configs.all(), CONFIG_VERSION);
         plugin.setMessages(new LanguageFile(configs.getLangConfig(), TextFormat.LEGACY).prefixPath(null));
         return true;
     }
@@ -99,22 +98,10 @@ public class StartupService {
     }
 
     private boolean loadDatabase() {
-        ConfigFile dbConfig = plugin.getConfigManager().getDatabaseConfig();
-        String type = dbConfig.getString("TYPE", "SQLITE").toUpperCase();
-
-        LoggerUtils.logInfo("Selected database type: " + type);
-
         try {
-            DatabaseProvider provider = createProvider(dbConfig, type);
-
-            int timeoutSec = dbConfig.getInt("INIT_TIMEOUT_SECONDS", 10);
-            if (provider instanceof SQLDatabaseProvider sql) {
-                sql.setConnectionTimeoutMs(timeoutSec * 1000);
-            }
-
             LoggerUtils.logInfo("Initializing database connection...");
-            provider.initialize();
-
+            DatabaseProvider provider = DatabaseManager.open(plugin.getConfigManager().getDatabaseConfig().resolved(),
+                    plugin.getDataFolder());
             plugin.setDatabaseProvider(provider);
             TransactionRepository repository = TransactionRepository.create(provider, "transactions");
             repository.createTable();
@@ -126,51 +113,6 @@ public class StartupService {
             LoggerUtils.logError("Failed to initialize database! Disabling...");
             return false;
         }
-    }
-
-    private DatabaseProvider createProvider(ConfigFile dbConfig, String type) {
-        return switch (type) {
-            case "MYSQL" -> new MySQLProvider(
-                    dbConfig.getString("SETTINGS.MYSQL.IP_ADDRESS", "localhost"),
-                    dbConfig.getInt("SETTINGS.MYSQL.PORT", 3306),
-                    dbConfig.getString("SETTINGS.MYSQL.DATABASE", "GL-EcoAudit"),
-                    dbConfig.getString("SETTINGS.MYSQL.AUTH.USERNAME", ""),
-                    dbConfig.getString("SETTINGS.MYSQL.AUTH.PASSWORD", ""));
-            case "H2" -> new H2Provider(new File(plugin.getDataFolder(),
-                    dbConfig.getString("SETTINGS.H2.FILE_NAME", "GL-EcoAudit")).getAbsolutePath());
-            case "POSTGRESQL" -> new PostgreSQLProvider(
-                    dbConfig.getString("SETTINGS.POSTGRESQL.IP_ADDRESS", "localhost"),
-                    dbConfig.getInt("SETTINGS.POSTGRESQL.PORT", 5432),
-                    dbConfig.getString("SETTINGS.POSTGRESQL.DATABASE", "GL-EcoAudit"),
-                    dbConfig.getString("SETTINGS.POSTGRESQL.AUTH.USERNAME", ""),
-                    dbConfig.getString("SETTINGS.POSTGRESQL.AUTH.PASSWORD", ""));
-            case "MONGO" -> mongoProvider(dbConfig);
-            default -> {
-                if (!"SQLITE".equals(type)) {
-                    plugin.getLogger().warning("Unknown database type '" + type + "'. Falling back to SQLite.");
-                }
-                String fileName = dbConfig.getString("SETTINGS.SQLITE.FILE_NAME", "GL-EcoAudit");
-                yield new SQLiteProvider(new File(plugin.getDataFolder(), fileName + ".db").getAbsolutePath());
-            }
-        };
-    }
-
-    private MongoDBProvider mongoProvider(ConfigFile dbConfig) {
-        String authType = dbConfig.getString("SETTINGS.MONGO.AUTH_TYPE", "URI");
-        String uri = dbConfig.getString("SETTINGS.MONGO.URI", "");
-        String database = dbConfig.getString("SETTINGS.MONGO.DATABASE", "GL-EcoAudit");
-        if ("URI".equalsIgnoreCase(authType) && !uri.isEmpty()) {
-            return new MongoDBProvider(uri, database);
-        }
-        boolean auth = dbConfig.getBoolean("SETTINGS.MONGO.AUTH.ENABLED");
-        // Credentials authenticate against the plugin's database, as the path of the old URI did.
-        String connection = MongoConnector.uri(
-                dbConfig.getString("SETTINGS.MONGO.IP_ADDRESS", "localhost"),
-                dbConfig.getInt("SETTINGS.MONGO.PORT", 27017),
-                auth ? dbConfig.getString("SETTINGS.MONGO.AUTH.USERNAME", "") : null,
-                auth ? dbConfig.getString("SETTINGS.MONGO.AUTH.PASSWORD", "") : null,
-                database);
-        return new MongoDBProvider(connection, database);
     }
 
     private boolean loadManagers() {
@@ -191,7 +133,7 @@ public class StartupService {
     private boolean registerCommands() {
         CommandManager manager = NexusAPI.get().createCommandManager(plugin);
         plugin.setCommandManager(manager);
-        plugin.getMessages().applyTo(manager, "GLOBAL.NO_PERMISSION", "GLOBAL.ONLY_PLAYERS");
+        plugin.getMessages().applyTo(manager, "global.no-permission", "global.only-players");
         boolean registered = manager.registerAll(
                 new TransactionsCommand(manager, "transactions", Permissions.TRANSACTIONS, plugin),
                 new EcoAuditCommand(manager, "ecoaudit", Permissions.ADMIN, plugin));
@@ -207,7 +149,7 @@ public class StartupService {
     }
 
     private boolean startTasks() {
-        int purgeAfterDays = plugin.getConfigManager().getMainConfig().getInt("TRANSACTIONS.PURGE_AFTER_DAYS", 0);
+        int purgeAfterDays = plugin.getConfigManager().getMainConfig().getInt("transactions.purge-after-days", 0);
         if (purgeAfterDays <= 0) return true;
 
         // The cutoff is taken once at startup, so each run deletes what was already old then.

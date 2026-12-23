@@ -37,7 +37,7 @@ public final class EcoAuditCommand extends CommandGroup<Void> {
 
     @Override
     public List<String> usage() {
-        return plugin.getMessages().rawList("COMMANDS.ECOAUDIT.USAGE");
+        return plugin.getMessages().rawList("commands.ecoaudit.usage");
     }
 
     @Override

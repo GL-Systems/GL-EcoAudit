@@ -1,14 +1,14 @@
-config-version: 1
+config-version: 2
 
-SERVER_NAME: "Survival"
+server-name: "Survival"
 
-TRANSACTIONS:
-  MAX_ENTRIES_PER_PAGE: 45
-  MAX_PER_PLAYER: 100
-  LIMIT_BEHAVIOR: DELETE_OLDEST # Options: DELETE_OLDEST, STOP_RECORDING
-  PURGE_AFTER_DAYS: 0
-  TOP_LIMIT: 10
+transactions:
+  max-entries-per-page: 45
+  max-per-player: 100
+  limit-behavior: DELETE_OLDEST # Options: DELETE_OLDEST, STOP_RECORDING
+  purge-after-days: 0
+  top-limit: 10
 
-FORMATTING:
-  DATE_FORMAT: "dd/MM/yyyy hh:mm:ss a"
-  ECONOMY_FORMAT: "#,##0.00"
+formatting:
+  date-format: "dd/MM/yyyy hh:mm:ss a"
+  economy-format: "#,##0.00"

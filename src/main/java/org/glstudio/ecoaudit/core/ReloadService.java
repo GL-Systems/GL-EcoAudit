@@ -32,7 +32,7 @@ public final class ReloadService {
             if (error != null) return file.getFileName() + ": " + error;
         }
         configs.reloadConfigs();
-        plugin.getMessages().applyTo(plugin.getCommandManager(), "GLOBAL.NO_PERMISSION", "GLOBAL.ONLY_PLAYERS");
+        plugin.getMessages().applyTo(plugin.getCommandManager(), "global.no-permission", "global.only-players");
         return null;
     }
 }

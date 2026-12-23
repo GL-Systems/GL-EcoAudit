@@ -1,34 +1,42 @@
-config-version: 1
+config-version: 2
 
-TYPE: "SQLITE" # SQLITE, H2, MYSQL, POSTGRESQL, MONGO
+# Where the transaction log is kept: sqlite, h2, mysql, mariadb, postgresql or mongo.
+type: "sqlite"
 
-INIT_TIMEOUT_SECONDS: 10
+# Seconds to wait for the database when the server starts (1-60).
+connect-timeout: 10
 
-SETTINGS:
-  SQLITE:
-    FILE_NAME: "GL-EcoAudit"
-  H2:
-    FILE_NAME: "GL-EcoAudit"
-  MONGO:
-    AUTH_TYPE: "URI"
-    URI: ""
-    IP_ADDRESS: ""
-    PORT: 27017
-    DATABASE: "GL-EcoAudit"
-    AUTH:
-      USERNAME: ""
-      PASSWORD: ""
-  MYSQL:
-    IP_ADDRESS: ""
-    PORT: 3306
-    DATABASE: "GL-EcoAudit"
-    AUTH:
-      USERNAME: ""
-      PASSWORD: ""
-  POSTGRESQL:
-    IP_ADDRESS: ""
-    PORT: 5432
-    DATABASE: "GL-EcoAudit"
-    AUTH:
-      USERNAME: ""
-      PASSWORD: ""
+sqlite:
+  # File inside the plugin's folder.
+  file: "GL-EcoAudit.db"
+
+h2:
+  # File inside the plugin's folder, without extension.
+  file: "GL-EcoAudit"
+
+# Used by both mysql and mariadb.
+mysql:
+  host: "localhost"
+  port: 3306
+  database: "GL-EcoAudit"
+  username: ""
+  password: ""
+  # Leave false only when the database is on this same machine.
+  use-ssl: false
+  pool-size: 10
+  # Appended to the connection URL, e.g. "serverTimezone=UTC".
+  extra-parameters: ""
+
+postgresql:
+  host: "localhost"
+  port: 5432
+  database: "GL-EcoAudit"
+  username: ""
+  password: ""
+  use-ssl: false
+  pool-size: 10
+
+mongo:
+  # A user or password with @ : / ? # must be percent-encoded in the URI.
+  uri: "mongodb://localhost:27017"
+  database: "GL-EcoAudit"

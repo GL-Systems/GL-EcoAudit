@@ -56,7 +56,7 @@ public class TransactionService {
     }
 
     /**
-     * Records a payment in the background, applying {@code TRANSACTIONS.MAX_PER_PLAYER}: past the
+     * Records a payment in the background, applying {@code transactions.max-per-player}: past the
      * limit the oldest record is deleted, or with {@code STOP_RECORDING} the payment is skipped.
      *
      * @param senderUUID    who paid
@@ -67,9 +67,9 @@ public class TransactionService {
      * @param category      the kind of payment
      */
     public void recordTransaction(UUID senderUUID, String senderName, UUID recipientUUID, String recipientName, double amount, String category) {
-        int maxPerPlayer = plugin.getConfigManager().getMainConfig().getInt("TRANSACTIONS.MAX_PER_PLAYER", 100);
-        String behavior = plugin.getConfigManager().getMainConfig().getString("TRANSACTIONS.LIMIT_BEHAVIOR", "DELETE_OLDEST");
-        String configuredServer = plugin.getConfigManager().getMainConfig().getString("SERVER_NAME");
+        int maxPerPlayer = plugin.getConfigManager().getMainConfig().getInt("transactions.max-per-player", 100);
+        String behavior = plugin.getConfigManager().getMainConfig().getString("transactions.limit-behavior", "DELETE_OLDEST");
+        String configuredServer = plugin.getConfigManager().getMainConfig().getString("server-name");
         String serverName = configuredServer != null ? configuredServer : Bukkit.getServer().getName();
 
         TransactionRecord record = new TransactionRecord(

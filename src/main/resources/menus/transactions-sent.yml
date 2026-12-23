@@ -1,48 +1,54 @@
-config-version: 1
+config-version: 2
 
-TITLE: "&#ff6b6bSent Transactions"
+# Payments you made, newest first, or the results of a name search. Each entry shows the other player's
+# head; placeholders: {target}, {amount}, {date}. An entry with a category gets the line of
+# menus.category in language.yml. transactions.max-entries-per-page in config.yml caps the page.
+# Any item, and the filler, can be turned off with "none" (for example: search: none).
+title: "&#ff6b6bSent Transactions"
+size: 54
 
-ENTRY_NAME: "&#f0e8ffTo: {target}"
-ENTRY_LORE:
-  - "&#a78bfaAmount: &#f0e8ff${amount}"
-  - "&#a78bfaDate: &#f0e8ff{date}"
+# Where the entries go, in order.
+content-slots: ["1-44"]
 
-NO_TRANSACTIONS: "&#ff6b6bNo transactions to display."
+# Drawn in every slot without a button or an entry. "filler: none" turns it off.
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
 
-SEARCH:
-  MATERIAL: COMPASS
-  NAME: "&bSearch"
-  LORE:
-    - "&7Click to search by player name"
+items:
+  entry:
+    material: PLAYER_HEAD
+    name: "&#f0e8ffTo: {target}"
+    lore:
+      - "&#a78bfaAmount: &#f0e8ff${amount}"
+      - "&#a78bfaDate: &#f0e8ff{date}"
+  # Shown when there is nothing to list; the same slot says "Loading..." while a page loads.
+  empty:
+    slot: 4
+    material: BARRIER
+    name: "&#ff6b6bNo transactions to display."
+  search:
+    slot: 0
+    material: COMPASS
+    name: "&bSearch"
+    lore:
+      - "&7Click to search by player name"
+  previous-page:
+    slot: 47
+    material: ARROW
+    name: "&aPrevious Page"
+  back:
+    slot: 48
+    material: ARROW
+    name: "&eBack"
+  close:
+    slot: 49
+    material: BARRIER
+    name: "&cClose"
+  next-page:
+    slot: 50
+    material: ARROW
+    name: "&aNext Page"
 
-BACK:
-  SLOT: 48
-  MATERIAL: ARROW
-  AMOUNT: 1
-  NAME: "&eBack"
-  LORE: []
-  GLOW: false
-
-NEXT_PAGE:
-  SLOT: 50
-  MATERIAL: ARROW
-  AMOUNT: 1
-  NAME: "&aNext Page"
-  LORE: []
-  GLOW: false
-
-PREVIOUS_PAGE:
-  SLOT: 47
-  MATERIAL: ARROW
-  AMOUNT: 1
-  NAME: "&aPrevious Page"
-  LORE: []
-  GLOW: false
-
-CLOSE:
-  SLOT: 49
-  MATERIAL: BARRIER
-  AMOUNT: 1
-  NAME: "&cClose"
-  LORE: []
-  GLOW: false
+# Decoration that never covers a button. Add as many as you like.
+extra: {}

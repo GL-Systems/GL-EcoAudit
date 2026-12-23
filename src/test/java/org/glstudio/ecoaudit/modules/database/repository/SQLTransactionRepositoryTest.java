@@ -1,7 +1,10 @@
 package org.glstudio.ecoaudit.modules.database.repository;
 
-import org.glstudio.ecoaudit.modules.database.impl.H2Provider;
+import org.glstudio.ecoaudit.modules.database.impl.SQLDatabaseProvider;
 import org.glstudio.ecoaudit.modules.model.TransactionRecord;
+import org.glstudio.nexus.storage.DataSources;
+import org.glstudio.nexus.storage.DatabaseType;
+import org.glstudio.nexus.storage.PoolOptions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +19,15 @@ class SQLTransactionRepositoryTest {
 
     private final UUID alice = UUID.randomUUID();
     private final UUID bob = UUID.randomUUID();
-    private H2Provider provider;
+    private SQLDatabaseProvider provider;
     private TransactionRepository repository;
 
     @BeforeEach
     void open() throws Exception {
-        provider = new H2Provider("mem:ecoaudit-" + UUID.randomUUID());
-        provider.initialize();
+        // An in-memory H2 database opened the way GL-EcoAudit opens its H2 file.
+        provider = new SQLDatabaseProvider(DataSources.create("jdbc:h2:mem:ecoaudit-" + UUID.randomUUID()
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", null, null, PoolOptions.named("test").driver("org.h2.Driver")),
+                DatabaseType.H2);
         repository = TransactionRepository.create(provider, "transactions");
         repository.createTable();
         // Creating the table again must not fail on an existing schema.

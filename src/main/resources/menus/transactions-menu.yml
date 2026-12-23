@@ -1,35 +1,35 @@
-config-version: 1
+config-version: 2
 
-TITLE: "&#c084fcTransactions"
+# /transactions: your head with your balance and totals, and the buttons that open your payments.
+# Placeholders on player-head: {player}, {balance}; the totals below it come from language.yml.
+# Any item, and the filler, can be turned off with "none" (for example: received: none).
+title: "&#c084fcTransactions"
+size: 27
 
-PLAYER_HEAD:
-  SLOT: 13
-  NAME: "&#f0e8ff{player}"
-  LORE:
-    - "&#a78bfaBalance: &#f0e8ff${balance}"
+# Drawn in every slot without a button. "filler: none" turns it off.
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
 
-SENT:
-  SLOT: 11
-  MATERIAL: RED_STAINED_GLASS_PANE
-  AMOUNT: 1
-  NAME: "&#ff6b6bMoney Sent"
-  LORE:
-    - "&#ff9999Click to view sent transactions"
-  GLOW: false
+items:
+  player-head:
+    slot: 13
+    material: PLAYER_HEAD
+    name: "&#f0e8ff{player}"
+    lore:
+      - "&#a78bfaBalance: &#f0e8ff${balance}"
+  sent:
+    slot: 11
+    material: RED_STAINED_GLASS_PANE
+    name: "&#ff6b6bMoney Sent"
+    lore:
+      - "&#ff9999Click to view sent transactions"
+  received:
+    slot: 15
+    material: GREEN_STAINED_GLASS_PANE
+    name: "&#51cf66Money Received"
+    lore:
+      - "&#94d82dClick to view received transactions"
 
-RECEIVED:
-  SLOT: 15
-  MATERIAL: GREEN_STAINED_GLASS_PANE
-  AMOUNT: 1
-  NAME: "&#51cf66Money Received"
-  LORE:
-    - "&#94d82dClick to view received transactions"
-  GLOW: false
-
-BORDER:
-  ENABLED: false
-  MATERIAL: BLACK_STAINED_GLASS_PANE
-  AMOUNT: 1
-  NAME: " "
-  LORE: []
-  GLOW: false
+# Decoration that never covers a button. Add as many as you like.
+extra: {}

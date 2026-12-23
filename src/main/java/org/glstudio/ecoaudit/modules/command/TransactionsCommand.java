@@ -7,12 +7,13 @@ import org.bukkit.entity.Player;
 import org.glstudio.ecoaudit.GEcoAudit;
 import org.glstudio.ecoaudit.core.util.Permissions;
 import org.glstudio.ecoaudit.modules.menu.MainTransactionsMenu;
-import org.glstudio.ecoaudit.modules.menu.SentTransactionsMenu;
+import org.glstudio.ecoaudit.modules.menu.TransactionListMenu;
 import org.glstudio.ecoaudit.modules.model.TransactionRecord;
 import org.glstudio.ecoaudit.modules.service.TransactionService;
 import org.glstudio.nexus.modules.command.Command;
 import org.glstudio.nexus.modules.command.CommandManager;
 import org.glstudio.nexus.modules.lang.LanguageFile;
+import org.glstudio.nexus.utils.Players;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public class TransactionsCommand extends Command {
 
     @Override
     public List<String> usage() {
-        return plugin.getMessages().rawList("COMMANDS.TRANSACTIONS.USAGE");
+        return plugin.getMessages().rawList("commands.transactions.usage");
     }
 
     @Override
@@ -69,70 +70,63 @@ public class TransactionsCommand extends Command {
     private void openOwn(CommandSender sender) {
         LanguageFile messages = plugin.getMessages();
         if (!(sender instanceof Player player)) {
-            messages.send(sender, "GLOBAL.ONLY_PLAYERS");
+            messages.send(sender, "global.only-players");
             return;
         }
         if (!player.hasPermission(getPermission())) {
-            messages.send(sender, "GLOBAL.NO_PERMISSION");
+            messages.send(sender, "global.no-permission");
             return;
         }
-        new MainTransactionsMenu(plugin.getMenuManager(), plugin, player).open();
+        new MainTransactionsMenu(plugin, player).open();
     }
 
     private void handleInspect(CommandSender sender, String targetName) {
         LanguageFile messages = plugin.getMessages();
         if (!sender.hasPermission(Permissions.ADMIN)) {
-            messages.send(sender, "GLOBAL.NO_PERMISSION");
+            messages.send(sender, "global.no-permission");
             return;
         }
 
         if (!(sender instanceof Player)) {
-            messages.send(sender, "GLOBAL.ONLY_PLAYERS");
+            messages.send(sender, "global.only-players");
             return;
         }
 
         OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(targetName);
+        if (target == null) target = Players.online(targetName).orElse(null);
         if (target == null) {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (online.getName().equalsIgnoreCase(targetName)) {
-                    target = online;
-                    break;
-                }
-            }
-        }
-        if (target == null) {
-            messages.send(sender, "COMMANDS.TRANSACTIONS.PLAYER_NOT_FOUND", "{player}", targetName);
+            messages.send(sender, "commands.transactions.player-not-found", "{player}", targetName);
             return;
         }
 
         // The menu is built for, and opened to, the inspected player.
-        new MainTransactionsMenu(plugin.getMenuManager(), plugin, (Player) target).open();
+        new MainTransactionsMenu(plugin, (Player) target).open();
     }
 
     private void handleSearch(CommandSender sender, String[] args) {
         LanguageFile messages = plugin.getMessages();
         if (!(sender instanceof Player player)) {
-            messages.send(sender, "GLOBAL.ONLY_PLAYERS");
+            messages.send(sender, "global.only-players");
             return;
         }
         if (!player.hasPermission(getPermission())) {
-            messages.send(sender, "GLOBAL.NO_PERMISSION");
+            messages.send(sender, "global.no-permission");
             return;
         }
 
         if (args.length < 2) {
-            messages.send(sender, "COMMANDS.TRANSACTIONS.SEARCH_USAGE");
+            messages.send(sender, "commands.transactions.search-usage");
             return;
         }
 
         String query = args[1];
-        new SentTransactionsMenu(plugin.getMenuManager(), plugin, player, query).open();
+        new TransactionListMenu(plugin, player, TransactionListMenu.Direction.SENT, query).open();
     }
 
     private void handleTop(CommandSender sender, String[] args) {
         LanguageFile messages = plugin.getMessages();
         if (!sender.hasPermission(Permissions.ADMIN)) {
-            messages.send(sender, "GLOBAL.NO_PERMISSION");
+            messages.send(sender, "global.no-permission");
             return;
         }
 
@@ -141,16 +135,16 @@ public class TransactionsCommand extends Command {
             if (args[1].equalsIgnoreCase("received")) {
                 topSenders = false;
             } else if (!args[1].equalsIgnoreCase("sent")) {
-                messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_USAGE");
+                messages.send(sender, "commands.transactions.top-usage");
                 return;
             }
         }
 
-        int topLimit = plugin.getConfigManager().getMainConfig().getInt("TRANSACTIONS.TOP_LIMIT", 10);
+        int topLimit = plugin.getConfigManager().getMainConfig().getInt("transactions.top-limit", 10);
         TransactionService ts = plugin.getTransactionService();
 
-        messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_SEPARATOR");
-        messages.send(sender, topSenders ? "COMMANDS.TRANSACTIONS.TOP_TITLE_SENT" : "COMMANDS.TRANSACTIONS.TOP_TITLE_RECEIVED");
+        messages.send(sender, "commands.transactions.top-separator");
+        messages.send(sender, topSenders ? "commands.transactions.top-title-sent" : "commands.transactions.top-title-received");
         sender.sendMessage("");
 
         if (topSenders) {
@@ -163,21 +157,21 @@ public class TransactionsCommand extends Command {
     private void displayTop(CommandSender sender, List<TransactionRecord> records, boolean senders) {
         LanguageFile messages = plugin.getMessages();
         if (records.isEmpty()) {
-            messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_EMPTY");
-            messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_SEPARATOR");
+            messages.send(sender, "commands.transactions.top-empty");
+            messages.send(sender, "commands.transactions.top-separator");
             return;
         }
 
         DecimalFormat df = new DecimalFormat(plugin.getConfigManager().getMainConfig()
-                .getString("FORMATTING.ECONOMY_FORMAT", "#,##0.00"));
+                .getString("formatting.economy-format", "#,##0.00"));
         String direction = messages.raw(senders
-                ? "COMMANDS.TRANSACTIONS.TOP_DIRECTION_SENT"
-                : "COMMANDS.TRANSACTIONS.TOP_DIRECTION_RECEIVED", "");
+                ? "commands.transactions.top-direction-sent"
+                : "commands.transactions.top-direction-received", "");
 
         int rank = 1;
         for (TransactionRecord rec : records) {
             // Ranking rows carry the number of payments in the timestamp.
-            messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_ENTRY",
+            messages.send(sender, "commands.transactions.top-entry",
                     "{rank}", rank,
                     "{name}", rec.senderName(),
                     "{total}", df.format(rec.amount()),
@@ -185,7 +179,7 @@ public class TransactionsCommand extends Command {
                     "{direction}", direction);
             rank++;
         }
-        messages.send(sender, "COMMANDS.TRANSACTIONS.TOP_SEPARATOR");
+        messages.send(sender, "commands.transactions.top-separator");
     }
 
     @Override

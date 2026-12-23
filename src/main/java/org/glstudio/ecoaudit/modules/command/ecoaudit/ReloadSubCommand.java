@@ -22,9 +22,9 @@ final class ReloadSubCommand extends SubCommand<Void> {
     public void execute(CommandSender sender, Void context, String[] args) {
         String error = new ReloadService(plugin).reload();
         if (error != null) {
-            plugin.getMessages().send(sender, "COMMANDS.ECOAUDIT.RELOAD_ERROR", "{error}", error);
+            plugin.getMessages().send(sender, "commands.ecoaudit.reload-error", "{error}", error);
             return;
         }
-        plugin.getMessages().send(sender, "COMMANDS.TRANSACTIONS.RELOAD_SUCCESS");
+        plugin.getMessages().send(sender, "commands.transactions.reload-success");
     }
 }

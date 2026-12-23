@@ -1,12 +1,12 @@
-config-version: 1
+config-version: 2
 
-GLOBAL:
-  NO_PERMISSION: "&#ff0000You don't have permission to execute this command."
-  ONLY_PLAYERS: "&#ff0000This command can only be executed by a player."
+global:
+  no-permission: "&#ff0000You don't have permission to execute this command."
+  only-players: "&#ff0000This command can only be executed by a player."
 
-COMMANDS:
-  TRANSACTIONS:
-    USAGE:
+commands:
+  transactions:
+    usage:
       - "&#c084fc&m                                   "
       - ""
       - "&#c084fc&l  Transactions Help"
@@ -17,21 +17,21 @@ COMMANDS:
       - "&#a78bfa  /transactions search <name> &#f0e8ff- Search transactions"
       - ""
       - "&#c084fc&m                                   "
-    RELOAD_SUCCESS: "&#10b981Configuration reloaded successfully."
-    PLAYER_NOT_FOUND: "&#ff0000Player not found: {player}"
-    SEARCH_USAGE: "&#ff0000Usage: /transactions search <name>"
-    TOP_USAGE: "&#ff0000Usage: /transactions top [sent|received]"
-    TOP_SEPARATOR: "&#8b5cf6&m                                   "
-    TOP_TITLE_SENT: "&#c084fc&lTop Senders"
-    TOP_TITLE_RECEIVED: "&#c084fc&lTop Receivers"
-    TOP_EMPTY: "&#ff6b6bNo data yet."
-    # {direction} is TOP_DIRECTION_SENT or TOP_DIRECTION_RECEIVED.
-    TOP_ENTRY: "&#a78bfa#{rank} &#f0e8ff{name} &7- &a${total} &7({count} {direction})"
-    TOP_DIRECTION_SENT: "sent"
-    TOP_DIRECTION_RECEIVED: "received"
+    reload-success: "&#10b981Configuration reloaded successfully."
+    player-not-found: "&#ff0000Player not found: {player}"
+    search-usage: "&#ff0000Usage: /transactions search <name>"
+    top-usage: "&#ff0000Usage: /transactions top [sent|received]"
+    top-separator: "&#8b5cf6&m                                   "
+    top-title-sent: "&#c084fc&lTop Senders"
+    top-title-received: "&#c084fc&lTop Receivers"
+    top-empty: "&#ff6b6bNo data yet."
+    # {direction} is top-direction-sent or top-direction-received.
+    top-entry: "&#a78bfa#{rank} &#f0e8ff{name} &7- &a${total} &7({count} {direction})"
+    top-direction-sent: "sent"
+    top-direction-received: "received"
 
-  ECOAUDIT:
-    USAGE:
+  ecoaudit:
+    usage:
       - "&#c084fc&m                                   "
       - ""
       - "&#c084fc&l  /ecoaudit Help"
@@ -40,18 +40,18 @@ COMMANDS:
       - "&#a78bfa  /ecoaudit purge [days] &#f0e8ff- Purge old records"
       - ""
       - "&#c084fc&m                                   "
-    RELOAD_ERROR: "&#ff0000Failed to reload configuration: {error}"
-    PURGE_INVALID_DAYS: "&#ff0000Days must be at least 1."
-    PURGE_INVALID_NUMBER: "&#ff0000Invalid number: {value}"
-    PURGE_SUCCESS: "&#10b981Purged records older than {days} days."
+    reload-error: "&#ff0000Failed to reload configuration: {error}"
+    purge-invalid-days: "&#ff0000Days must be at least 1."
+    purge-invalid-number: "&#ff0000Invalid number: {value}"
+    purge-success: "&#10b981Purged records older than {days} days."
 
-MENUS:
-  LOADING: "&#ffff00Loading..."
-  SEARCHING: "&7Searching: &f{query}"
-  CLEAR_SEARCH: "&eClick to clear search"
-  SEARCH_PROMPT: "&#a78bfaType a player name to search for:"
-  CATEGORY: "&7Category: &f{category}"
-  STATS_SEPARATOR: "&7&m                           "
-  STATS_SENT: "&bSent: &f{count} &7(&a${total}&7)"
-  STATS_RECEIVED: "&bReceived: &f{count} &7(&a${total}&7)"
-  STATS_LOADING: "&8Loading stats..."
+menus:
+  loading: "&#ffff00Loading..."
+  searching: "&7Searching: &f{query}"
+  clear-search: "&eClick to clear search"
+  search-prompt: "&#a78bfaType a player name to search for:"
+  category: "&7Category: &f{category}"
+  stats-separator: "&7&m                           "
+  stats-sent: "&bSent: &f{count} &7(&a${total}&7)"
+  stats-received: "&bReceived: &f{count} &7(&a${total}&7)"
+  stats-loading: "&8Loading stats..."
