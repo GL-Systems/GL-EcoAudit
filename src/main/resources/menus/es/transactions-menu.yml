@@ -1,0 +1,35 @@
+config-version: 2
+
+# /transactions: your head with your balance and totals, and the buttons that open your payments.
+# Placeholders on player-head: {player}, {balance}; the totals below it come from language.yml.
+# Any item, and the filler, can be turned off with "none" (for example: received: none).
+title: "&#c084fcTransacciones"
+size: 27
+
+# Drawn in every slot without a button. "filler: none" turns it off.
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+
+items:
+  player-head:
+    slot: 13
+    material: PLAYER_HEAD
+    name: "&#f0e8ff{player}"
+    lore:
+      - "&#a78bfaSaldo: &#f0e8ff${balance}"
+  sent:
+    slot: 11
+    material: RED_STAINED_GLASS_PANE
+    name: "&#ff6b6bDinero enviado"
+    lore:
+      - "&#ff9999Haz clic para ver las transacciones enviadas"
+  received:
+    slot: 15
+    material: GREEN_STAINED_GLASS_PANE
+    name: "&#51cf66Dinero recibido"
+    lore:
+      - "&#94d82dHaz clic para ver las transacciones recibidas"
+
+# Decoration that never covers a button. Add as many as you like.
+extra: {}

@@ -7,6 +7,7 @@ import org.glstudio.nexus.storage.DatabaseMigrations;
 import org.glstudio.nexus.utils.ConfigFile;
 import org.glstudio.nexus.utils.ConfigMigrator;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -37,18 +38,23 @@ public final class ConfigMigrations {
         }).migrate(2);
 
         // 2: the menus in the common layout: buttons under items, a filler section and an entry item.
-        ConfigMigrator.of(configs.getTransactionsMenu()).step(2, file -> {
-            MenuMigrations.moveToItems(file, "", Set.of("player-head", "sent", "received"));
-            if (!file.isSet("items.player-head.material")) file.set("items.player-head.material", "PLAYER_HEAD");
-            ConfigurationSection border = file.getConfigurationSection("border");
-            if (border != null && border.getBoolean("enabled", false) && !file.isSet("filler")) {
-                border.set("enabled", null);
-                file.createSection("filler", border.getValues(true));
-            }
-            file.set("border", null);
-            MenuMigrations.keepWithoutFiller(file);
-        }).migrate(2);
-        for (ConfigFile menu : List.of(configs.getNegativeTransactionsMenu(), configs.getPositiveTransactionsMenu())) {
+        // Every language's copy of each menu.
+        for (ConfigFile menu : configs.getTransactionsMenu().files()) {
+            ConfigMigrator.of(menu).step(2, file -> {
+                MenuMigrations.moveToItems(file, "", Set.of("player-head", "sent", "received"));
+                if (!file.isSet("items.player-head.material")) file.set("items.player-head.material", "PLAYER_HEAD");
+                ConfigurationSection border = file.getConfigurationSection("border");
+                if (border != null && border.getBoolean("enabled", false) && !file.isSet("filler")) {
+                    border.set("enabled", null);
+                    file.createSection("filler", border.getValues(true));
+                }
+                file.set("border", null);
+                MenuMigrations.keepWithoutFiller(file);
+            }).migrate(2);
+        }
+        List<ConfigFile> lists = new ArrayList<>(configs.getNegativeTransactionsMenu().files());
+        lists.addAll(configs.getPositiveTransactionsMenu().files());
+        for (ConfigFile menu : lists) {
             ConfigMigrator.of(menu).step(2, file -> {
                 MenuMigrations.moveToItems(file, "", Set.of("search", "back", "previous-page", "next-page", "close"));
                 if (file.isSet("items.search") && !file.isSet("items.search.slot")) file.set("items.search.slot", 0);

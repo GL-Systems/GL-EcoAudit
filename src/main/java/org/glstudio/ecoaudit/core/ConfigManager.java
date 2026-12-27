@@ -2,20 +2,28 @@ package org.glstudio.ecoaudit.core;
 
 import lombok.Getter;
 import org.glstudio.ecoaudit.GEcoAudit;
+import org.glstudio.nexus.modules.lang.Languages;
+import org.glstudio.nexus.modules.lang.LocalizedFile;
 import org.glstudio.nexus.utils.ConfigFile;
+import org.glstudio.nexus.utils.ConfigSet;
 import org.glstudio.nexus.utils.LoggerUtils;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
  * Owns the plugin's YAML files: configuration, language, database and the three menus.
+ *
+ * <p>The messages ({@code lang/lang_<code>.yml}) and the menus have one copy per language: {@code lang} in
+ * {@code config.yml} picks one for everybody, or {@code player} lets each player read their own. The menus sit
+ * in {@code menus/} with one language and in {@code menus/<code>/} with {@code lang: player}.
  */
 @Getter
-public class ConfigManager {
+public class ConfigManager extends ConfigSet {
 
-    private final ConfigFile mainConfig, langConfig, databaseConfig;
-    private final ConfigFile transactionsMenu, negativeTransactionsMenu, positiveTransactionsMenu;
+    private final ConfigFile mainConfig, databaseConfig;
+    private final Languages languages;
+    private final LocalizedFile langConfig;
+    private final LocalizedFile transactionsMenu, negativeTransactionsMenu, positiveTransactionsMenu;
 
     /**
      * Loads every file, copying it from the jar first if missing.
@@ -23,35 +31,22 @@ public class ConfigManager {
      * @param plugin the plugin
      */
     public ConfigManager(GEcoAudit plugin) {
-        this.mainConfig = new ConfigFile(plugin, "config.yml");
-        this.langConfig = new ConfigFile(plugin, "language.yml");
-        this.databaseConfig = new ConfigFile(plugin, "database.yml");
-        this.transactionsMenu = new ConfigFile(plugin, "menus", "transactions-menu.yml");
-        this.negativeTransactionsMenu = new ConfigFile(plugin, "menus", "transactions-sent.yml");
-        this.positiveTransactionsMenu = new ConfigFile(plugin, "menus", "transactions-received.yml");
+        this.mainConfig = track(new ConfigFile(plugin, "config.yml"));
+        this.languages = track(Languages.of(plugin, mainConfig));
+        this.langConfig = track(LocalizedFile.messages(plugin, languages));
+        this.databaseConfig = track(new ConfigFile(plugin, "database.yml"));
+        this.transactionsMenu = track(LocalizedFile.inFolder(plugin, languages, "menus", "transactions-menu.yml"));
+        this.negativeTransactionsMenu = track(LocalizedFile.inFolder(plugin, languages, "menus", "transactions-sent.yml"));
+        this.positiveTransactionsMenu = track(LocalizedFile.inFolder(plugin, languages, "menus",
+                "transactions-received.yml"));
         all().forEach(ConfigManager::reportLegacyKeys);
-    }
-
-    /**
-     * Returns every file.
-     *
-     * @return the files
-     */
-    public List<ConfigFile> all() {
-        return List.of(mainConfig, langConfig, databaseConfig, transactionsMenu, negativeTransactionsMenu,
-                positiveTransactionsMenu);
     }
 
     /**
      * Re-reads every file from disk.
      */
     public void reloadConfigs() {
-        mainConfig.reload();
-        langConfig.reload();
-        databaseConfig.reload();
-        transactionsMenu.reload();
-        negativeTransactionsMenu.reload();
-        positiveTransactionsMenu.reload();
+        reload();
         all().forEach(ConfigManager::reportLegacyKeys);
     }
 

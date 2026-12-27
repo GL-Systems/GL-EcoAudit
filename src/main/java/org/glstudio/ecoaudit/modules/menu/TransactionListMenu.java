@@ -65,7 +65,7 @@ public class TransactionListMenu extends Menu {
      * @param searchQuery a name to search for instead, or {@code null}
      */
     public TransactionListMenu(GEcoAudit plugin, Player player, Direction direction, @Nullable String searchQuery) {
-        this(plugin, player, direction, searchQuery, config(plugin, direction));
+        this(plugin, player, direction, searchQuery, config(plugin, player, direction));
     }
 
     private TransactionListMenu(GEcoAudit plugin, Player player, Direction direction, @Nullable String searchQuery,
@@ -85,10 +85,10 @@ public class TransactionListMenu extends Menu {
         loadPage(0);
     }
 
-    private static MenuConfig config(GEcoAudit plugin, Direction direction) {
-        ConfigFile file = direction == Direction.SENT
+    private static MenuConfig config(GEcoAudit plugin, Player viewer, Direction direction) {
+        ConfigFile file = (direction == Direction.SENT
                 ? plugin.getConfigManager().getNegativeTransactionsMenu()
-                : plugin.getConfigManager().getPositiveTransactionsMenu();
+                : plugin.getConfigManager().getPositiveTransactionsMenu()).of(viewer);
         return new MenuConfig(file, KeyStyle.KEBAB, TextFormat.LEGACY);
     }
 
@@ -98,7 +98,7 @@ public class TransactionListMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
         if (loading || currentPageData == null) {
             int slot = config.slot("items.empty", 4);
-            buttons.put(slot, ButtonBuilder.of(Material.HOPPER).name(MenuTexts.text(plugin, "menus.loading")).build());
+            buttons.put(slot, ButtonBuilder.of(Material.HOPPER).name(MenuTexts.text(plugin, player, "menus.loading")).build());
         } else if (currentPageData.isEmpty()) {
             if (config.has("items.empty")) buttons.put(config.slot("items.empty", 4), config.builder("items.empty").build());
         } else {
@@ -152,8 +152,8 @@ public class TransactionListMenu extends Menu {
     private Button searchButton() {
         ButtonBuilder builder = config.builder("items.search");
         if (searchQuery != null) {
-            builder.lore(List.of(MenuTexts.text(plugin, "menus.searching", "{query}", searchQuery),
-                    MenuTexts.text(plugin, "menus.clear-search")));
+            builder.lore(List.of(MenuTexts.text(plugin, player, "menus.searching", "{query}", searchQuery),
+                    MenuTexts.text(plugin, player, "menus.clear-search")));
         }
         return builder.onClickSimple(() -> {
             if (searchQuery != null) {
@@ -164,7 +164,7 @@ public class TransactionListMenu extends Menu {
             plugin.getChatInput().request(player)
                     .onInput(input -> new TransactionListMenu(plugin, player, direction, input).open())
                     .start();
-            player.sendMessage(MenuTexts.text(plugin, "menus.search-prompt"));
+            player.sendMessage(MenuTexts.text(plugin, player, "menus.search-prompt"));
         }).build();
     }
 
@@ -180,7 +180,7 @@ public class TransactionListMenu extends Menu {
         if (category != null && !category.isEmpty()) {
             List<String> lore = new ArrayList<>(Placeholders.apply(config.lore("items.entry"), pairs).stream()
                     .map(CC::t).toList());
-            lore.add(MenuTexts.text(plugin, "menus.category", "{category}", category));
+            lore.add(MenuTexts.text(plugin, player, "menus.category", "{category}", category));
             builder.lore(lore);
         }
         return builder.build();

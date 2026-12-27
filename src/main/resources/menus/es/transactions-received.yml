@@ -1,0 +1,54 @@
+config-version: 2
+
+# Payments you received, newest first, or the results of a name search. Each entry shows the other player's
+# head; placeholders: {target}, {amount}, {date}. An entry with a category gets the line of
+# menus.category in language.yml. transactions.max-entries-per-page in config.yml caps the page.
+# Any item, and the filler, can be turned off with "none" (for example: search: none).
+title: "&#51cf66Transacciones recibidas"
+size: 54
+
+# Where the entries go, in order.
+content-slots: ["1-44"]
+
+# Drawn in every slot without a button or an entry. "filler: none" turns it off.
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+
+items:
+  entry:
+    material: PLAYER_HEAD
+    name: "&#f0e8ffDe: {target}"
+    lore:
+      - "&#a78bfaCantidad: &#f0e8ff${amount}"
+      - "&#a78bfaFecha: &#f0e8ff{date}"
+  # Shown when there is nothing to list; the same slot says "Loading..." while a page loads.
+  empty:
+    slot: 4
+    material: BARRIER
+    name: "&#ff6b6bNo hay transacciones que mostrar."
+  search:
+    slot: 0
+    material: COMPASS
+    name: "&bBuscar"
+    lore:
+      - "&7Haz clic para buscar por nombre de jugador"
+  previous-page:
+    slot: 47
+    material: ARROW
+    name: "&aPágina anterior"
+  back:
+    slot: 48
+    material: ARROW
+    name: "&eVolver"
+  close:
+    slot: 49
+    material: BARRIER
+    name: "&cCerrar"
+  next-page:
+    slot: 50
+    material: ARROW
+    name: "&aPágina siguiente"
+
+# Decoration that never covers a button. Add as many as you like.
+extra: {}

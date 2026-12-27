@@ -164,7 +164,7 @@ public class TransactionsCommand extends Command {
 
         DecimalFormat df = new DecimalFormat(plugin.getConfigManager().getMainConfig()
                 .getString("formatting.economy-format", "#,##0.00"));
-        String direction = messages.raw(senders
+        String direction = messages.raw(sender, senders
                 ? "commands.transactions.top-direction-sent"
                 : "commands.transactions.top-direction-received", "");
 

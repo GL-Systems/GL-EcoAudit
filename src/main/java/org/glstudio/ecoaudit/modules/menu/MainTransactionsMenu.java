@@ -45,7 +45,7 @@ public class MainTransactionsMenu extends Menu {
      * @param player the viewer
      */
     public MainTransactionsMenu(GEcoAudit plugin, Player player) {
-        this(plugin, player, new MenuConfig(plugin.getConfigManager().getTransactionsMenu(), KeyStyle.KEBAB,
+        this(plugin, player, new MenuConfig(plugin.getConfigManager().getTransactionsMenu().of(player), KeyStyle.KEBAB,
                 TextFormat.LEGACY));
     }
 
@@ -98,13 +98,13 @@ public class MainTransactionsMenu extends Menu {
         List<String> lore = new ArrayList<>(config.lore("items.player-head").stream()
                 .map(line -> CC.t(line.replace("{player}", player.getName()).replace("{balance}", balance(amounts))))
                 .toList());
-        lore.add(MenuTexts.text(plugin, "menus.stats-separator"));
+        lore.add(MenuTexts.text(plugin, player, "menus.stats-separator"));
         if (statsLoaded) {
-            lore.add(MenuTexts.text(plugin, "menus.stats-sent", "{count}", sentCount, "{total}", amounts.format(sentTotal)));
-            lore.add(MenuTexts.text(plugin, "menus.stats-received", "{count}", receivedCount,
+            lore.add(MenuTexts.text(plugin, player, "menus.stats-sent", "{count}", sentCount, "{total}", amounts.format(sentTotal)));
+            lore.add(MenuTexts.text(plugin, player, "menus.stats-received", "{count}", receivedCount,
                     "{total}", amounts.format(receivedTotal)));
         } else {
-            lore.add(MenuTexts.text(plugin, "menus.stats-loading"));
+            lore.add(MenuTexts.text(plugin, player, "menus.stats-loading"));
         }
         return builder.lore(lore).build();
     }

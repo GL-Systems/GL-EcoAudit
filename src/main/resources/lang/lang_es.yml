@@ -1,0 +1,57 @@
+config-version: 2
+
+global:
+  no-permission: "&#ff0000No tienes permiso para usar este comando."
+  only-players: "&#ff0000Este comando solo lo puede usar un jugador."
+
+commands:
+  transactions:
+    usage:
+      - "&#c084fc&m                                   "
+      - ""
+      - "&#c084fc&l  Ayuda de transacciones"
+      - ""
+      - "&#a78bfa  /transactions &#f0e8ff- Abre el menú de transacciones"
+      - "&#a78bfa  /transactions <jugador> &#f0e8ff- Mira las transacciones de otro jugador"
+      - "&#a78bfa  /transactions top [sent|received] &#f0e8ff- Mira los rankings"
+      - "&#a78bfa  /transactions search <nombre> &#f0e8ff- Busca transacciones"
+      - ""
+      - "&#c084fc&m                                   "
+    reload-success: "&#10b981Configuración recargada correctamente."
+    player-not-found: "&#ff0000Jugador no encontrado: {player}"
+    search-usage: "&#ff0000Uso: /transactions search <nombre>"
+    top-usage: "&#ff0000Uso: /transactions top [sent|received]"
+    top-separator: "&#8b5cf6&m                                   "
+    top-title-sent: "&#c084fc&lQuienes más envían"
+    top-title-received: "&#c084fc&lQuienes más reciben"
+    top-empty: "&#ff6b6bTodavía no hay datos."
+    # {direction} is top-direction-sent or top-direction-received.
+    top-entry: "&#a78bfa#{rank} &#f0e8ff{name} &7- &a${total} &7({count} {direction})"
+    top-direction-sent: "enviados"
+    top-direction-received: "recibidos"
+
+  ecoaudit:
+    usage:
+      - "&#c084fc&m                                   "
+      - ""
+      - "&#c084fc&l  Ayuda de /ecoaudit"
+      - ""
+      - "&#a78bfa  /ecoaudit reload &#f0e8ff- Recarga la configuración"
+      - "&#a78bfa  /ecoaudit purge [días] &#f0e8ff- Borra registros antiguos"
+      - ""
+      - "&#c084fc&m                                   "
+    reload-error: "&#ff0000No se pudo recargar la configuración: {error}"
+    purge-invalid-days: "&#ff0000Los días tienen que ser al menos 1."
+    purge-invalid-number: "&#ff0000Número no válido: {value}"
+    purge-success: "&#10b981Borrados los registros de hace más de {days} días."
+
+menus:
+  loading: "&#ffff00Cargando..."
+  searching: "&7Buscando: &f{query}"
+  clear-search: "&eHaz clic para quitar la búsqueda"
+  search-prompt: "&#a78bfaEscribe el nombre de un jugador para buscar:"
+  category: "&7Categoría: &f{category}"
+  stats-separator: "&7&m                           "
+  stats-sent: "&bEnviado: &f{count} &7(&a${total}&7)"
+  stats-received: "&bRecibido: &f{count} &7(&a${total}&7)"
+  stats-loading: "&8Cargando estadísticas..."

@@ -80,13 +80,16 @@ TRANSACTIONS:
 
 Set your database type: `SQLITE`, `H2`, `MYSQL`, `POSTGRESQL`, or `MONGO`.
 
-### `language.yml`
+### Messages (`lang/lang_<code>.yml`)
 
-Customize all plugin messages with hex color code support (`&#ff0000`).
+Customize all plugin messages with hex color code support (`&#ff0000`). The plugin ships `lang_en.yml` and
+`lang_es.yml`; `lang` in `config.yml` picks one for everybody (`en` by default), or `player` lets each player read
+their own (their GL-Settings choice, or their client's language without GL-Settings).
 
 ### Menus (`menus/`)
 
-Customize titles, materials, slots, lore, and glow effects for the transaction menus.
+Customize titles, materials, slots, lore, and glow effects for the transaction menus. With `lang: player` the menus
+have one copy per language, in `menus/<code>/`.
 
 ---
 
