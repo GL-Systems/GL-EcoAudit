@@ -3,6 +3,7 @@ package org.glstudio.ecoaudit.modules.database;
 import org.glstudio.ecoaudit.modules.database.impl.MongoDBProvider;
 import org.glstudio.ecoaudit.modules.database.impl.SQLDatabaseProvider;
 import org.glstudio.nexus.storage.DatabaseSettings;
+import org.glstudio.nexus.storage.DatabaseTransfer;
 import org.glstudio.nexus.storage.DatabaseType;
 import org.glstudio.nexus.storage.JdbcTuning;
 import org.glstudio.nexus.storage.StorageDefaults;
@@ -48,6 +49,21 @@ public final class DatabaseManager {
             return new SQLDatabaseProvider(settings.openPool(dataFolder, TUNING), settings.type());
         } catch (Exception e) {
             throw settings.failure(e);
+        }
+    }
+
+    /**
+     * Copies the database named by {@code copy-from} in {@code database.yml} into the one just opened, once its
+     * tables exist and before anything is read from them. Mongo is never copied.
+     *
+     * @param config     {@code database.yml}
+     * @param provider   the open database
+     * @param dataFolder the plugin's folder
+     * @throws IllegalStateException when a copy was asked for and could not be made
+     */
+    public static void copyIfRequested(ResolvedConfig config, DatabaseProvider provider, File dataFolder) {
+        if (provider instanceof SQLDatabaseProvider sql) {
+            DatabaseTransfer.copyIfRequested(DatabaseSettings.read(config, DEFAULTS), sql.dataSource(), dataFolder);
         }
     }
 }

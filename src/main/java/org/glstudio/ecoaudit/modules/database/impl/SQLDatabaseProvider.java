@@ -40,6 +40,15 @@ public class SQLDatabaseProvider implements DatabaseProvider {
         return type == DatabaseType.POSTGRESQL ? "DOUBLE PRECISION" : "DOUBLE";
     }
 
+    /**
+     * Returns the connection pool.
+     *
+     * @return the pool
+     */
+    public HikariDataSource dataSource() {
+        return dataSource;
+    }
+
     @Override
     public void shutdown() {
         if (dataSource.isClosed()) {

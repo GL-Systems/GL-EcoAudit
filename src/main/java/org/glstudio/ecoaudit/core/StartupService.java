@@ -105,6 +105,9 @@ public class StartupService {
             plugin.setDatabaseProvider(provider);
             TransactionRepository repository = TransactionRepository.create(provider, "transactions");
             repository.createTable();
+            // After the table exists and before anything is read from it.
+            DatabaseManager.copyIfRequested(plugin.getConfigManager().getDatabaseConfig().resolved(), provider,
+                    plugin.getDataFolder());
             plugin.setTransactionRepository(repository);
             LoggerUtils.logSuccess("Database connected successfully.");
             return true;
